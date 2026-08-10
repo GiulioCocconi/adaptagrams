@@ -231,6 +231,7 @@ if (BUILD_TESTING)
         moveShapeOntoItself
         nudgeSharedPaths
         connectionPinResolution
+        disconnectedTerminalForests
         facingTerminalDoglegs
         orthogonalEndpointPreservation
     )

@@ -77,7 +77,8 @@ class MinimumTerminalSpanningTree
         // sptfDist of every vertex of the router, and clears all but
         // sptfDist when it ends, so no vertex points to the temporary
         // vertices it frees and no search starts from its paths.
-        void constructInterleaved(void);
+        // Returns false for disconnected directional terminal forests.
+        bool constructInterleaved(void);
         // Uses Sequential construction of the MTST (heuristic 1 from paper).
         // Unused. Unlike constructInterleaved(), it leaves pathNext of the
         // vertices it reached set, some to temporary vertices it frees.
