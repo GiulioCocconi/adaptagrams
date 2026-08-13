@@ -231,6 +231,7 @@ if (BUILD_TESTING)
         moveShapeOntoItself
         nudgeSharedPaths
         connectionPinResolution
+        orthogonalEndpointPreservation
     )
     foreach(TEST_CASE IN LISTS NEW_TEST_CASES)
         set(TARGET_NAME "")
