@@ -820,6 +820,24 @@ static SegmentAxis segmentAxis(const Point& first, const Point& second)
   return SegmentAxisUnknown;
 }
 
+static bool directionAllowsStep(const ConnDirFlags directions,
+        const Point& from, const Point& to)
+{
+  if (to.x < from.x) {
+    return directions & ConnDirLeft;
+  }
+  if (to.x > from.x) {
+    return directions & ConnDirRight;
+  }
+  if (to.y < from.y) {
+    return directions & ConnDirUp;
+  }
+  if (to.y > from.y) {
+    return directions & ConnDirDown;
+  }
+  return false;
+}
+
 static Polygon makeOrthogonalRoute(const Polygon&     route,
                                    const ConnDirFlags sourceDirections,
                                    const ConnDirFlags targetDirections)
@@ -956,6 +974,71 @@ void ConnRef::finaliseOrthogonalDisplayRoute(void)
       || ((completedLength == rawLength) && (completed.size() <= rawRoute.size()));
   Polygon selected =
       orthogonalRoute(completed) && completedNoWorse ? completed : rawRoute;
+
+  // For facing ports, prefer the conventional centred dogleg when the direct
+  // channel is clear.  The shortest-path and nudging stages can otherwise
+  // leave the two bends immediately beside the terminals even though moving
+  // the cross segment to the middle has exactly the same length.
+  const SegmentAxis sourceAxis = directionAxis(sourceDirections);
+  const SegmentAxis targetAxis = directionAxis(targetDirections);
+  if ((sourceAxis == targetAxis) && (sourceAxis != SegmentAxisUnknown)) {
+    const double grid = m_router->routingParameter(idealNudgingDistance);
+    Polygon centred;
+    appendDistinctPoint(centred, source);
+    if (sourceAxis == SegmentAxisHorizontal) {
+      double middle = (source.x + target.x) / 2.0;
+      if (grid > 0) {
+        middle = std::round(middle / grid) * grid;
+      }
+      appendDistinctPoint(centred, Point(middle, source.y));
+      appendDistinctPoint(centred, Point(middle, target.y));
+    } else {
+      double middle = (source.y + target.y) / 2.0;
+      if (grid > 0) {
+        middle = std::round(middle / grid) * grid;
+      }
+      appendDistinctPoint(centred, Point(source.x, middle));
+      appendDistinctPoint(centred, Point(target.x, middle));
+    }
+    appendDistinctPoint(centred, target);
+    centred = centred.simplify();
+
+    bool directionallyValid =
+        centred.size() >= 2
+        && directionAllowsStep(sourceDirections, centred.ps.front(), centred.ps[1])
+        && directionAllowsStep(targetDirections, centred.ps.back(),
+                               centred.ps[centred.size() - 2]);
+    bool clear = directionallyValid;
+    const std::pair<Obstacle *, Obstacle *> anchors = endpointAnchors();
+    for (ObstacleList::const_iterator obstacle = m_router->m_obstacles.begin();
+         clear && (obstacle != m_router->m_obstacles.end()); ++obstacle) {
+      if ((*obstacle == anchors.first) || (*obstacle == anchors.second)) {
+        continue;
+      }
+      const Polygon polygon = (*obstacle)->routingPolygon();
+      for (size_t segment = 1; clear && (segment < centred.size()); ++segment) {
+        const Point& first = centred.ps[segment - 1];
+        const Point& second = centred.ps[segment];
+        if (inPoly(polygon, first, false) || inPoly(polygon, second, false)) {
+          clear = false;
+          break;
+        }
+        for (size_t edge = 0; edge < polygon.size(); ++edge) {
+          const size_t next = (edge + 1) % polygon.size();
+          if (segmentIntersect(first, second, polygon.ps[edge],
+                               polygon.ps[next])) {
+            clear = false;
+            break;
+          }
+        }
+      }
+    }
+    if (clear
+        && (orthogonalRouteLength(centred)
+            <= orthogonalRouteLength(selected))) {
+      selected = centred;
+    }
+  }
 
   m_display_route = selected;
 }
