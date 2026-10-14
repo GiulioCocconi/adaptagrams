@@ -60,19 +60,13 @@ class AVOID_EXPORT ClusterRef
     public:
         //! @brief  Cluster reference constructor.
         //!
-        //! Creates a cluster object reference and places it into the router
-        //! scene at once.  The router owns the cluster: remove and free it
-        //! with Router::deleteCluster(), or leave it to be freed when the
-        //! router is destroyed.  The cluster can effectively be moved with
-        //! ClusterRef::setNewPoly().  Connectors already routed are not
-        //! rerouted because of the new cluster: they keep their routes until
-        //! something else makes the router reroute them
-        //! (https://github.com/Aksem/adaptagrams/issues/135).
         //!
         //! The poly argument should be used to specify a polygon boundary.
         //! The rectangular boundary will be automatically generated from this.
         //! The polygon boundary could be a convex hull consisting of points
         //! from the boundaries of shapes.
+        //! The input polygon can be temporary.  Points are copied or reference
+        //! shapes owned by the router; the input polygon itself is not retained.
         //!
         //! The cluster doesn't keep poly.  It copies each point whose id is
         //! 0.  A point with any other id stands for point vn of the shape
@@ -108,9 +102,7 @@ class AVOID_EXPORT ClusterRef
 // destructors and prevent generation of default destructors.
 #ifndef SWIG
         //! @brief  Cluster reference destructor.
-        //!
-        //! Do not call this yourself, instead call Router::deleteCluster().
-        //! Ownership of this object belongs to the router scene.
+        //! Ownership belongs to the router.  Use Router::deleteCluster().
         ~ClusterRef();
 #endif
         //! @brief   Update the polygon boundary for this cluster.
@@ -132,6 +124,7 @@ class AVOID_EXPORT ClusterRef
         //!          cluster.
         //! @returns A reference to the rectangular boundary of the cluster.
         Polygon& rectangularPolygon(void);
+        Polygon& rectangularPolygon(void) const;
         //! @brief   Returns a pointer to the router scene this cluster is in.
         //! @returns A pointer to the router scene for this cluster.
         Router *router(void) const;

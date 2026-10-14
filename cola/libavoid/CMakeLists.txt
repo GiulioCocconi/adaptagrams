@@ -230,6 +230,7 @@ if (BUILD_TESTING)
         transformConnectionPins
         moveShapeOntoItself
         nudgeSharedPaths
+        clusterOwnership
         connectionPinResolution
         disconnectedTerminalForests
         facingTerminalDoglegs
