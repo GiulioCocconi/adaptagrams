@@ -235,6 +235,7 @@ if (BUILD_TESTING)
         disconnectedTerminalForests
         facingTerminalDoglegs
         orthogonalEndpointPreservation
+        orthogonalVisibilityConstruction
         polygonConstAccess
     )
     foreach(TEST_CASE IN LISTS NEW_TEST_CASES)
