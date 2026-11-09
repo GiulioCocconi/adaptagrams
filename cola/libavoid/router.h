@@ -288,6 +288,9 @@ enum RoutingOption
     //! Opt-in 1.25-weighted A*; defaults to false.
     useWeightedAStar,
 
+    //! Enable global orthogonal nudging; defaults to true.
+    performOrthogonalNudging,
+
     // Used for determining the size of the routing options array.
     // This should always we the last value in the enum.
     lastRoutingOptionMarker

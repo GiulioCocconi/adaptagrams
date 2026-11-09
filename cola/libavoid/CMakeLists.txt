@@ -236,6 +236,7 @@ if (BUILD_TESTING)
         facingTerminalDoglegs
         indexedAStar
         orthogonalEndpointPreservation
+        orthogonalNudgingOption
         orthogonalVisibilityConstruction
         polygonConstAccess
         weightedAStar

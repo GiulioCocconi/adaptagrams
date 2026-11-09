@@ -101,6 +101,7 @@ Router::Router(const unsigned int flags)
     m_routing_options[nudgeSharedPathsWithCommonEndPoint] = true;
 
     m_routing_options[useWeightedAStar] = false;
+    m_routing_options[performOrthogonalNudging] = true;
 
     m_hyperedge_improver.setRouter(this);
     m_hyperedge_rerouter.setRouter(this);
@@ -1127,7 +1128,11 @@ void Router::rerouteAndCallbackConnectors(void)
     }
 
     // Perform centring and nudging for orthogonal routes.
-    improveOrthogonalRoutes(this);
+    if (routingOption(performOrthogonalNudging))
+      improveOrthogonalRoutes(this);
+    else
+      for (ConnRef* connector : connRefs)
+        connector->finaliseOrthogonalDisplayRoute();
 
     // Find a list of all the deleted connectors in hyperedges.
     HyperedgeNewAndDeletedObjectLists changedHyperedgeObjs = 
