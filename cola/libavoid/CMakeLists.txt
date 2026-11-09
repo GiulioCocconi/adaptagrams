@@ -239,6 +239,7 @@ if (BUILD_TESTING)
         orthogonalNudgingOption
         orthogonalVisibilityConstruction
         polygonConstAccess
+        routingCancellation
         weightedAStar
     )
     foreach(TEST_CASE IN LISTS NEW_TEST_CASES)

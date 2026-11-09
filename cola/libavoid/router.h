@@ -22,6 +22,8 @@
  * Author(s):  Michael Wybrow
 */
 
+// Modified by Giulio Cocconi, for use in the SILICON Project, 2026
+
 //! @file    router.h
 //! @brief   Contains the interface for the Router class.
 
@@ -285,10 +287,12 @@ enum RoutingOption
     nudgeSharedPathsWithCommonEndPoint,
 
 
-    //! Opt-in 1.25-weighted A*; defaults to false.
+    //! Use weighted A* searches to favor routing speed over minimum path cost.
+    //! Obstacles and endpoint directions are still enforced. Defaults to false.
     useWeightedAStar,
 
-    //! Enable global orthogonal nudging; defaults to true.
+    //! Run global orthogonal route nudging after path search. Defaults to true.
+    //! Callers doing their own lane separation can disable this expensive pass.
     performOrthogonalNudging,
 
     // Used for determining the size of the routing options array.
@@ -763,6 +767,10 @@ class AVOID_EXPORT Router {
         //!
         //! @return  Whether the router should continue the transaction.
         //!          This is true in the default (empty) implementation.
+        //! True when the current transaction was cancelled. Routes from that
+        //! transaction must not be used; a later transaction may retry routing.
+        bool transactionAborted() const { return m_abort_transaction; }
+
         virtual bool shouldContinueTransactionWithProgress(
                 unsigned int elapsedTime, unsigned int phaseNumber, 
                 unsigned int totalPhases, double proportion);
@@ -892,8 +900,8 @@ class AVOID_EXPORT Router {
         HyperedgeRerouter m_hyperedge_rerouter;
         
         // Progress tracking and transaction cancelling.
-        clock_t m_transaction_start_time;
-        bool m_abort_transaction;
+        clock_t m_transaction_start_time = clock();
+        bool m_abort_transaction = false;
         
         TopologyAddonInterface *m_topology_addon;
 
