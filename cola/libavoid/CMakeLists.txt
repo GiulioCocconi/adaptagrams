@@ -234,6 +234,7 @@ if (BUILD_TESTING)
         connectionPinResolution
         disconnectedTerminalForests
         facingTerminalDoglegs
+        indexedAStar
         orthogonalEndpointPreservation
         orthogonalVisibilityConstruction
         polygonConstAccess
