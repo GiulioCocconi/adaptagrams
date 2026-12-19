@@ -32,8 +32,6 @@
 #include <queue>
 #include <limits>
 
-#include <mutex>
-#include <unordered_map>
 
 #include "libavoid/connector.h"
 #include "libavoid/connend.h"
@@ -48,48 +46,6 @@
 
 
 namespace Avoid {
-
-namespace {
-
-struct EndpointDirections
-{
-    ConnDirFlags source = ConnDirAll;
-    ConnDirFlags target = ConnDirAll;
-};
-
-// Orthogonal visibility generation may temporarily broaden
-// VertInf::visDirections for endpoints on the outside edge of the graph.
-// Keep the directions requested by the caller separately so display-route
-// cleanup can still honour the ports.
-std::unordered_map<const ConnRef *, EndpointDirections>
-        requestedEndpointDirections;
-std::mutex endpointDirectionsMutex;
-
-void rememberEndpointDirections(const ConnRef *connector,
-        const unsigned int type, const ConnDirFlags directions)
-{
-    const std::lock_guard<std::mutex> lock(endpointDirectionsMutex);
-    EndpointDirections& endpoints = requestedEndpointDirections[connector];
-    if (type == static_cast<unsigned int>(VertID::src))
-    {
-        endpoints.source = directions;
-    }
-    else
-    {
-        endpoints.target = directions;
-    }
-}
-
-EndpointDirections endpointDirectionsFor(const ConnRef *connector)
-{
-    const std::lock_guard<std::mutex> lock(endpointDirectionsMutex);
-    const auto found = requestedEndpointDirections.find(connector);
-    return (found == requestedEndpointDirections.end()) ? EndpointDirections()
-                                                         : found->second;
-}
-
-}
-
 
 ConnRef::ConnRef(Router *router, const unsigned int id)
     : m_router(router),
@@ -170,10 +126,6 @@ ConnRef::~ConnRef()
 void ConnRef::detachFromRouter(void)
 {
     m_router->m_conn_reroute_flags.removeConn(this);
-    {
-        const std::lock_guard<std::mutex> lock(endpointDirectionsMutex);
-        requestedEndpointDirections.erase(this);
-    }
 
     m_router->removeObjectFromQueuedActions(this);
 
@@ -288,7 +240,10 @@ void ConnRef::setRoutingCheckpoints(const std::vector<Checkpoint>& checkpoints)
 
 void ConnRef::common_updateEndPoint(const unsigned int type, ConnEnd connEnd)
 {
-    rememberEndpointDirections(this, type, connEnd.directions());
+    if (type == static_cast<unsigned int>(VertID::src))
+        m_requested_source_directions = connEnd.directions();
+    else
+        m_requested_target_directions = connEnd.directions();
     const Point& point = connEnd.position();
     //db_printf("common_updateEndPoint(%d,(pid=%d,vn=%d,(%f,%f)))\n",
     //      type,point.id,point.vn,point.x,point.y);
@@ -906,9 +861,8 @@ void ConnRef::finaliseOrthogonalDisplayRoute(void)
     return;
   }
 
-  const EndpointDirections requestedDirections = endpointDirectionsFor(this);
-  ConnDirFlags sourceDirections = requestedDirections.source;
-  ConnDirFlags targetDirections = requestedDirections.target;
+  ConnDirFlags sourceDirections = m_requested_source_directions;
+  ConnDirFlags targetDirections = m_requested_target_directions;
   if (m_src_connend
       && (directionAxis(m_src_connend->directions()) != SegmentAxisUnknown)) {
     sourceDirections = m_src_connend->directions();

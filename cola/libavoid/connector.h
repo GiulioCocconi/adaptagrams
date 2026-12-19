@@ -529,6 +529,10 @@ class AVOID_EXPORT ConnRef
         std::pair<bool, bool> assignConnectionPinVisibility(const bool connect);
 
 
+        // Requested directions belong to this connector's lifetime. Keeping
+        // them in a process-global map breaks allocators that recycle arenas.
+        ConnDirFlags m_requested_source_directions = ConnDirAll;
+        ConnDirFlags m_requested_target_directions = ConnDirAll;
         Router *m_router;
         unsigned int m_id;
         ConnType m_type;
