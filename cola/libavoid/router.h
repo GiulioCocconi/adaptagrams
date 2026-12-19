@@ -295,6 +295,14 @@ enum RoutingOption
     //! Callers doing their own lane separation can disable this expensive pass.
     performOrthogonalNudging,
 
+    //! Restore exact orthogonal terminal coordinates and requested directions.
+    //! SILICON enables this policy; upstream route post-processing is the default.
+    preserveOrthogonalRouteEndpoints,
+
+    //! Prefer a centered facing-terminal dogleg in an unconstrained clear channel.
+    //! Requires preserveOrthogonalRouteEndpoints. Defaults to false.
+    centerFacingTerminalDoglegs,
+
     // Used for determining the size of the routing options array.
     // This should always we the last value in the enum.
     lastRoutingOptionMarker

@@ -6,6 +6,8 @@ using namespace Avoid;
 
 TEST(Doglegs, FacingTerminalsCenterInClearChannel) {
     Router router(OrthogonalRouting);
+    router.setRoutingOption(preserveOrthogonalRouteEndpoints, true);
+    router.setRoutingOption(centerFacingTerminalDoglegs, true);
     router.setRoutingParameter(idealNudgingDistance, 10);
     auto *connection = new ConnRef(&router, ConnEnd(Point(20, 20), ConnDirDown),
                                    ConnEnd(Point(80, 100), ConnDirUp));
@@ -16,6 +18,8 @@ TEST(Doglegs, FacingTerminalsCenterInClearChannel) {
 }
 TEST(Doglegs, CenteringDoesNotCrossObstacle) {
     Router router(OrthogonalRouting);
+    router.setRoutingOption(preserveOrthogonalRouteEndpoints, true);
+    router.setRoutingOption(centerFacingTerminalDoglegs, true);
     Rectangle polygon(Point(40, 50), Point(60, 70));
     new ShapeRef(&router, polygon);
     auto *c = new ConnRef(&router, ConnEnd(Point(20, 20), ConnDirDown),

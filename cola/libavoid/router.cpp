@@ -105,6 +105,8 @@ Router::Router(const unsigned int flags)
 
     m_routing_options[useWeightedAStar] = false;
     m_routing_options[performOrthogonalNudging] = true;
+    m_routing_options[preserveOrthogonalRouteEndpoints] = false;
+    m_routing_options[centerFacingTerminalDoglegs] = false;
 
     m_hyperedge_improver.setRouter(this);
     m_hyperedge_rerouter.setRouter(this);

@@ -240,6 +240,7 @@ if (BUILD_TESTING)
         orthogonalVisibilityConstruction
         polygonConstAccess
         routingCancellation
+        routingGeometryPolicies
         weightedAStar
     )
     foreach(TEST_CASE IN LISTS NEW_TEST_CASES)

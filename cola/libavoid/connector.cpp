@@ -857,7 +857,8 @@ static Polygon makeOrthogonalRoute(const Polygon&     route,
 
 void ConnRef::finaliseOrthogonalDisplayRoute(void)
 {
-  if ((m_type != ConnType_Orthogonal) || (m_route.size() < 2)) {
+  if (!m_router->routingOption(preserveOrthogonalRouteEndpoints)
+      || (m_type != ConnType_Orthogonal) || (m_route.size() < 2)) {
     return;
   }
 
@@ -935,7 +936,8 @@ void ConnRef::finaliseOrthogonalDisplayRoute(void)
   // the cross segment to the middle has exactly the same length.
   const SegmentAxis sourceAxis = directionAxis(sourceDirections);
   const SegmentAxis targetAxis = directionAxis(targetDirections);
-  if ((sourceAxis == targetAxis) && (sourceAxis != SegmentAxisUnknown)) {
+  if (m_router->routingOption(centerFacingTerminalDoglegs) && m_checkpoints.empty()
+      && (sourceAxis == targetAxis) && (sourceAxis != SegmentAxisUnknown)) {
     const double grid = m_router->routingParameter(idealNudgingDistance);
     Polygon centred;
     appendDistinctPoint(centred, source);

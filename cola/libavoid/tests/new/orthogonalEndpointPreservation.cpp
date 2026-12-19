@@ -6,6 +6,8 @@ using namespace Avoid;
 
 TEST(Endpoints, ExactPinCoordinatesSurviveNudging) {
     Router router(OrthogonalRouting);
+    router.setRoutingOption(preserveOrthogonalRouteEndpoints, true);
+    router.setRoutingOption(centerFacingTerminalDoglegs, true);
     router.setRoutingOption(nudgeOrthogonalSegmentsConnectedToShapes, true);
     Rectangle first(Point(160, -40), Point(260, 40));
     Rectangle second(Point(200, 40), Point(340, 220));
