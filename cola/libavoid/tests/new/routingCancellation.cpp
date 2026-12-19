@@ -7,10 +7,12 @@ using namespace Avoid;
 class CancellingRouter : public Router {
   public:
     CancellingRouter() : Router(OrthogonalRouting) {}
-    unsigned checks = 0, limit = 2, callbacks = 0;
+    unsigned checks = 0, limit = 2, callbacks = 0, completions = 0;
     unsigned cancelPhase = TransactionPhaseRouteSearch;
     bool shouldContinueTransactionWithProgress(unsigned, unsigned phase,
                                                unsigned, double) override {
+        if (phase == TransactionPhaseCompleted)
+            ++completions;
         return phase != cancelPhase || ++checks < limit;
     }
 };
@@ -26,6 +28,7 @@ TEST(Cancellation, SearchCanRetryWithoutSceneEdits) {
     EXPECT_TRUE(router.transactionAborted());
     EXPECT_TRUE(c->displayRoute().empty());
     EXPECT_EQ(router.callbacks, 0u);
+    EXPECT_EQ(router.completions, 1u);
     router.limit = 100000;
     EXPECT_TRUE(router.processTransaction());
     EXPECT_FALSE(router.transactionAborted());
@@ -38,7 +41,7 @@ TEST(Cancellation, EveryCancellableRoutingPhaseDiscardsPublicationAndRetries) {
          {TransactionPhaseOrthogonalVisibilityGraphScanX,
           TransactionPhaseOrthogonalVisibilityGraphScanY,
           TransactionPhaseRouteSearch, TransactionPhaseOrthogonalNudgingX,
-          TransactionPhaseOrthogonalNudgingY}) {
+          TransactionPhaseOrthogonalNudgingY, TransactionPhaseCompleted}) {
         SCOPED_TRACE(phase);
         CancellingRouter router;
         router.cancelPhase = phase;
@@ -57,11 +60,13 @@ TEST(Cancellation, EveryCancellableRoutingPhaseDiscardsPublicationAndRetries) {
         EXPECT_TRUE(a->displayRoute().empty());
         EXPECT_TRUE(b->displayRoute().empty());
         EXPECT_EQ(router.callbacks, 0u);
+        EXPECT_EQ(router.completions, 1u);
         router.limit = 100000;
         EXPECT_TRUE(router.processTransaction());
         EXPECT_FALSE(router.transactionAborted());
         EXPECT_GE(a->displayRoute().size(), 2u);
         EXPECT_GE(b->displayRoute().size(), 2u);
         EXPECT_EQ(router.callbacks, 2u);
+        EXPECT_EQ(router.completions, 2u);
     }
 }
